@@ -53,9 +53,12 @@ Only after the user explicitly confirms the update:
 dcc-mcp-cli update apply --yes
 ```
 
-`update apply` downloads and stages the latest CLI for the next launch. It
-does not update a running `dcc-mcp-server`; update that server in its own
-environment.
+`update apply` downloads and stages the latest CLI. In CLI v0.23.3, a later
+ordinary command such as `dcc-mcp-cli list` can apply the staged update during
+startup. Help, version, `update inspect`, `update discover`, and `doctor` do
+not apply it; `--no-update-maintenance` also skips automatic application. The
+update does not replace a running `dcc-mcp-server`; update that server in its
+own environment.
 
 Use `--require-gateway` for task calls so Gateway audit/stats records them.
 This fails closed instead of falling back to direct MCP. Choose one stable
@@ -86,14 +89,27 @@ Search and download checksum-verified add-on packages from the official
 [Blender Extensions](https://extensions.blender.org/) repository.
 
 This provider does not modify Blender. Its `blender_extension_package` output
-is consumed by the bundled `blender-extensions` host skill.
+can be passed to the companion [`blender-extensions` host skill](https://github.com/dcc-mcp/dcc-mcp-blender/tree/main/src/dcc_mcp_blender/skills/blender-extensions)
+provided by the Blender adapter when available and loaded. Plan an installation
+before requesting it; the host skill declares Blender 4.5 or newer.
 
 ## Install
 
 ```bash
-dcc-mcp-cli marketplace add dcc-mcp/dcc-asset-blender-extensions
 dcc-mcp-cli marketplace install dcc-asset-blender-extensions
 ```
+
+The official marketplace already lists this provider. `marketplace add` adds a
+catalog source, not an individual provider repository.
+
+## Download boundaries
+
+Choose an empty output directory. After SHA-256 verification, a download
+replaces an existing file with the same archive name without an overwrite
+prompt. The downloader also writes and cleans up a fixed `<archive>.part` file,
+which can overwrite an existing file at that path. It validates the initial
+archive URL as HTTPS on `extensions.blender.org`; redirects are not separately
+restricted by the downloader. It does not enforce a download size limit.
 
 ## Tools
 
